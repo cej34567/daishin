@@ -24,7 +24,7 @@ export function layoutGraph(flow: FlowData): { nodes: ColumnNode[]; edges: Edge[
       id: n.id,
       type: "column",
       position: { x: pos.x - NODE_WIDTH / 2, y: pos.y - NODE_HEIGHT / 2 },
-      data: { ...n, isSelected: n.id === flow.selected },
+      data: { ...n, isSelected: flow.focus.includes(n.id) },
       sourcePosition: Position.Right,
       targetPosition: Position.Left,
     };

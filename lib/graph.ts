@@ -34,21 +34,45 @@ export function searchColumns(mappings: MappingRecord[], query: string): string[
   });
 }
 
+// 테이블 목록 (특수 원천 제외)
+export function listTables(mappings: MappingRecord[]): string[] {
+  return [...new Set(listColumns(mappings).map((id) => splitColumnId(id)[0]))].sort();
+}
+
+// 테이블의 컬럼 목록
+export function listTableColumns(mappings: MappingRecord[], table: string): string[] {
+  return listColumns(mappings)
+    .filter((id) => splitColumnId(id)[0] === table)
+    .map((id) => splitColumnId(id)[1]);
+}
+
 // 원천 방향 탐색: target = 현재 인 매핑을 따라 재귀. 이미 방문한 노드는 다시 가지 않는다
 export function buildUpstreamFlow(
   selected: string,
   mappings: MappingRecord[],
   logics: Map<number, LogicInfo>,
 ): FlowData {
+  return buildLineageFlow(selected, [selected], mappings, logics, false);
+}
+
+// 사전·사후 흐름: 시작 컬럼들에서 원천 방향(사전, 적재되는 흐름)과
+// 하류 방향(사후, source = 현재 인 매핑을 따라 사용되는 흐름)을 함께 모은다. 방향마다 방문한 노드는 다시 가지 않는다
+export function buildLineageFlow(
+  selected: string,
+  starts: string[],
+  mappings: MappingRecord[],
+  logics: Map<number, LogicInfo>,
+  includeDownstream = true,
+): FlowData {
   const byTarget = new Map<string, MappingRecord[]>();
+  const bySource = new Map<string, MappingRecord[]>();
   for (const m of mappings) {
-    const key = targetId(m);
-    byTarget.set(key, [...(byTarget.get(key) ?? []), m]);
+    byTarget.set(targetId(m), [...(byTarget.get(targetId(m)) ?? []), m]);
+    bySource.set(sourceId(m), [...(bySource.get(sourceId(m)) ?? []), m]);
   }
 
   const nodes = new Map<string, FlowNode>();
-  const edges: FlowEdge[] = [];
-  const visited = new Set<string>();
+  const edges = new Map<string, FlowEdge>();
 
   function addNode(id: string, table: string, column: string) {
     if (nodes.has(id)) return;
@@ -56,33 +80,41 @@ export function buildUpstreamFlow(
     nodes.set(id, { id, table, column, isSpecial, isUnregistered: !isSpecial && !byTarget.has(id) });
   }
 
-  const [startTable, startColumn] = splitColumnId(selected);
-  addNode(selected, startTable, startColumn);
+  function addEdge(m: MappingRecord) {
+    const logic = logics.get(m.logic_id);
+    edges.set(`m${m.id}`, {
+      id: `m${m.id}`,
+      source: sourceId(m),
+      target: targetId(m),
+      logicName: logic?.name ?? "",
+      logicType: logic?.type ?? "PROCEDURE",
+      transform: m.transform,
+      snippet: m.snippet,
+    });
+  }
 
-  const queue = [selected];
-  while (queue.length > 0) {
-    const current = queue.shift()!;
-    if (visited.has(current)) continue;
-    visited.add(current);
-
-    for (const m of byTarget.get(current) ?? []) {
-      const src = sourceId(m);
-      addNode(src, m.source_table, m.source_column);
-      const logic = logics.get(m.logic_id);
-      edges.push({
-        id: `m${m.id}`,
-        source: src,
-        target: current,
-        logicName: logic?.name ?? "",
-        logicType: logic?.type ?? "PROCEDURE",
-        transform: m.transform,
-        snippet: m.snippet,
-      });
-      if (!visited.has(src)) queue.push(src);
+  // 한 방향으로 너비 우선 탐색
+  function walk(index: Map<string, MappingRecord[]>, nextOf: (m: MappingRecord) => [string, string, string]) {
+    const visited = new Set<string>();
+    const queue = [...starts];
+    while (queue.length > 0) {
+      const current = queue.shift()!;
+      if (visited.has(current)) continue;
+      visited.add(current);
+      for (const m of index.get(current) ?? []) {
+        const [id, table, column] = nextOf(m);
+        addNode(id, table, column);
+        addEdge(m);
+        if (!visited.has(id)) queue.push(id);
+      }
     }
   }
 
-  return { selected, nodes: [...nodes.values()], edges };
+  for (const id of starts) addNode(id, ...splitColumnId(id));
+  walk(byTarget, (m) => [sourceId(m), m.source_table, m.source_column]);
+  if (includeDownstream) walk(bySource, (m) => [targetId(m), m.target_table, m.target_column]);
+
+  return { selected, focus: starts, nodes: [...nodes.values()], edges: [...edges.values()] };
 }
 
 // `SCHEMA.TABLE.COLUMN`도 있으므로 마지막 점 기준으로 나눈다

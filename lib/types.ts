@@ -59,7 +59,8 @@ export type FlowEdge = {
 };
 
 export type FlowData = {
-  selected: string;
+  selected: string; // 선택 표시 (테이블 또는 테이블.컬럼)
+  focus: string[]; // 강조할 시작 컬럼
   nodes: FlowNode[];
   edges: FlowEdge[];
 };

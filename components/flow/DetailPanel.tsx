@@ -20,11 +20,15 @@ export default function DetailPanel({ flow, selection }: { flow: FlowData | null
     const node = flow.nodes.find((n) => n.id === selection.id);
     if (!node) return null;
     const incoming = flow.edges.filter((e) => e.target === node.id);
+    const outgoing = flow.edges.filter((e) => e.source === node.id);
     return (
       <div>
         <Field label="컬럼">{node.id}</Field>
         <Field label="적재 로직">
           {incoming.length === 0 ? "—" : [...new Set(incoming.map((e) => e.logicName))].join(", ")}
+        </Field>
+        <Field label="사용 로직">
+          {outgoing.length === 0 ? "—" : [...new Set(outgoing.map((e) => e.logicName))].join(", ")}
         </Field>
         {node.isUnregistered && <Field label="상태">원천 미등록</Field>}
       </div>

@@ -14,9 +14,11 @@ export type FlowSelection = { kind: "node" | "edge"; id: string } | null;
 export default function FlowGraph({
   flow,
   onSelect,
+  onOpenCode,
 }: {
   flow: FlowData;
   onSelect: (selection: FlowSelection) => void;
+  onOpenCode: (columnId: string) => void;
 }) {
   const { nodes, edges } = useMemo(() => layoutGraph(flow), [flow]);
 
@@ -31,7 +33,9 @@ export default function FlowGraph({
         nodesDraggable={false}
         nodesConnectable={false}
         fitView
+        zoomOnDoubleClick={false}
         onNodeClick={(_, node) => onSelect({ kind: "node", id: node.id })}
+        onNodeDoubleClick={(_, node) => onOpenCode(node.id)}
         onEdgeClick={(_, edge) => onSelect({ kind: "edge", id: edge.id })}
         onPaneClick={() => onSelect(null)}
       >

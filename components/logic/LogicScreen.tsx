@@ -6,6 +6,7 @@ import { requestAnalysis } from "@/lib/analyzeClient";
 import { deleteLogic, getLogic, listLogics, saveLogic } from "@/lib/store";
 import { LOGIC_TYPE_LABELS, type LogicSummary, type LogicType, type MappingRow } from "@/lib/types";
 import { Button, ConfirmDialog, Notice } from "@/components/ui";
+import BulkUpload from "./BulkUpload";
 import LogicList from "./LogicList";
 import MappingTable from "./MappingTable";
 
@@ -209,7 +210,10 @@ export default function LogicScreen() {
       </Button>
 
       <section className="space-y-3 border-t border-gray-300 pt-6">
-        <h2 className="text-sm font-semibold text-gray-700">등록된 로직</h2>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <h2 className="text-sm font-semibold text-gray-700">등록된 로직</h2>
+          <BulkUpload logics={logics} onDone={refreshList} />
+        </div>
         <LogicList logics={logics} onEdit={startEdit} onDelete={setDeleteTarget} />
       </section>
 

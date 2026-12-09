@@ -59,3 +59,20 @@ assert.equal((await listMappings()).filter((m) => m.logic_id === ex1.id).length,
 assert.equal(await getLogic(ex1.id), null);
 
 console.log("저장소 읽기·쓰기 확인 통과");
+
+// 6) 일괄 등록 파일: samples/complex-seed.json → 30개 추가, 다시 올리면 덮어쓰기
+import { readFileSync } from "node:fs";
+import { BulkFileError, importLogics, parseBulkFile } from "../lib/bulkImport.ts";
+const seedText = readFileSync(new URL("../samples/complex-seed.json", import.meta.url), "utf8");
+const items = parseBulkFile(seedText);
+assert.equal(items.length, 30);
+const first = await importLogics(items);
+assert.deepEqual(first, { added: 30, replaced: 0, mappings: 157 });
+const again = await importLogics(items);
+assert.deepEqual(again, { added: 0, replaced: 30, mappings: 157 });
+assert.equal((await listLogics()).length, 31, "기존 1건 + 30건, 다시 올려도 늘지 않음");
+assert.equal((await listMappings()).length, 1 + 157, "매핑도 중복되지 않음");
+assert.throws(() => parseBulkFile("not json"), BulkFileError);
+assert.throws(() => parseBulkFile('[{"name":"A","type":"X","sql_text":"","mappings":[]}]'), /1번째 로직/);
+
+console.log("일괄 등록 파일 확인 통과");

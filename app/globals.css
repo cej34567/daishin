@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #1e2a4a;
+  --color-warning: #c2410c;
+  --color-error: #b91c1c;
+}
+
+body {
+  background: #ffffff;
+  color: #1f2937;
+}

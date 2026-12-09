@@ -1,0 +1,27 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# env (비밀 정보는 커밋하지 않음)
+.env*
+!.env.example
+
+# 사용자 개인 샘플 (커밋하지 않음)
+sample_queries.md
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# misc
+.DS_Store
+npm-debug.log*

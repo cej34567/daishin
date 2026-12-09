@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { requestAnalysis } from "@/lib/analyzeClient";
 import { deleteLogic, getLogic, listLogics, saveLogic } from "@/lib/store";
 import { LOGIC_TYPE_LABELS, type LogicSummary, type LogicType, type MappingRow } from "@/lib/types";
 import { Button, ConfirmDialog, Notice } from "@/components/ui";
@@ -12,17 +13,6 @@ const MAX_LENGTH = 300_000;
 const TEXTAREA = "w-full rounded border border-gray-300 p-3 font-mono text-xs focus:border-accent focus:outline-none";
 
 type AnalyzeStatus = "idle" | "running" | "done" | "error";
-
-async function requestAnalysis(type: LogicType, sqlText: string, javaText: string): Promise<MappingRow[]> {
-  const response = await fetch("/api/analyze", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ type, sqlText, javaText: type === "WAS" ? javaText : null }),
-  });
-  if (!response.ok) throw new Error(`analyze ${response.status}`);
-  const data = (await response.json()) as { mappings: MappingRow[] };
-  return data.mappings;
-}
 
 export default function LogicScreen() {
   const fromTable = useSearchParams().get("table");

@@ -1,26 +1,40 @@
 "use client";
 
 import { useState } from "react";
-import { MOCK_IMPACT } from "@/lib/mock";
+import { requestAnalysis } from "@/lib/analyzeClient";
+import { computeImpact } from "@/lib/graph";
+import { listLogics, listMappings } from "@/lib/store";
 import type { ImpactResult, LogicDetail } from "@/lib/types";
 import { Button, EmptyState, Notice, TABLE, TD, TH } from "@/components/ui";
 import { EditableCode, ReadOnlyCode } from "./CodeBox";
 
 type Status = "idle" | "running" | "done" | "error";
 
-// (2)단계: 가짜 데이터로 동작. (4)단계에서 /api/impact 호출로 교체.
+// 수정본은 AI로 매핑 추출, 비교·하류 탐색은 규칙(lib/graph.ts). DB(저장소)는 바꾸지 않는다
+async function checkImpact(logic: LogicDetail, sqlDraft: string, javaDraft: string): Promise<ImpactResult> {
+  const [revisedRows, mappings, logics] = await Promise.all([
+    requestAnalysis(logic.type, sqlDraft, javaDraft),
+    listMappings(),
+    listLogics(),
+  ]);
+  const logicInfo = new Map(logics.map((l) => [l.id, { name: l.name, type: l.type }]));
+  return computeImpact(logic.id, mappings, revisedRows, logicInfo);
+}
+
 export default function ImpactTab({ logic }: { logic: LogicDetail }) {
   const [sqlDraft, setSqlDraft] = useState(logic.sqlText);
   const [javaDraft, setJavaDraft] = useState(logic.javaText ?? "");
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<ImpactResult | null>(null);
 
-  function check() {
+  async function check() {
     setStatus("running");
-    setTimeout(() => {
-      setResult(MOCK_IMPACT);
+    try {
+      setResult(await checkImpact(logic, sqlDraft, javaDraft));
       setStatus("done");
-    }, 800);
+    } catch {
+      setStatus("error");
+    }
   }
 
   const impactedTables = new Set(result?.impacted.map((r) => r.target.split(".")[0]) ?? []);

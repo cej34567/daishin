@@ -23,6 +23,8 @@ export default function FlowGraph({
   return (
     <div className="h-[560px] rounded border border-gray-300">
       <ReactFlow
+        key={flow.selected}
+        minZoom={0.1}
         nodes={nodes}
         edges={edges}
         nodeTypes={NODE_TYPES}

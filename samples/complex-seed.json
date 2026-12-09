@@ -1,0 +1,1558 @@
+[
+ {
+  "name": "고객가입",
+  "type": "WAS",
+  "sql_text": "<insert id=\"insertCust\">\n  INSERT INTO TB_CUST (CUST_ID, CUST_NM, BIRTH_DT, GENDER_CD, CUST_GRD, BRANCH_CD, JOIN_DT)\n  VALUES (SQ_CUST.NEXTVAL, #{custNm}, #{birthDt}, #{genderCd}, 'N', #{branchCd}, SYSDATE)\n</insert>",
+  "java_text": "public void join(CustDto dto) {\n    dto.setBranchCd(loginUser.getBranchCd());\n    custMapper.insertCust(dto);\n}",
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_CUST",
+    "target_column": "CUST_ID",
+    "source_table": "(상수)",
+    "source_column": "SQ_CUST.NEXTVAL",
+    "transform": "시퀀스 채번",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_CUST",
+    "target_column": "CUST_NM",
+    "source_table": "(화면입력)",
+    "source_column": "custNm",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_CUST",
+    "target_column": "BIRTH_DT",
+    "source_table": "(화면입력)",
+    "source_column": "birthDt",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_CUST",
+    "target_column": "GENDER_CD",
+    "source_table": "(화면입력)",
+    "source_column": "genderCd",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_CUST",
+    "target_column": "CUST_GRD",
+    "source_table": "(상수)",
+    "source_column": "'N'",
+    "transform": "가입 시 일반 등급",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_CUST",
+    "target_column": "BRANCH_CD",
+    "source_table": "(화면입력)",
+    "source_column": "branchCd",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_CUST",
+    "target_column": "JOIN_DT",
+    "source_table": "(상수)",
+    "source_column": "SYSDATE",
+    "transform": "",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "고객등급변경",
+  "type": "WAS",
+  "sql_text": "<update id=\"updateCustGrd\">\n  UPDATE TB_CUST SET CUST_GRD = #{grdCd} WHERE CUST_ID = #{custId}\n</update>",
+  "java_text": "public void changeGrade(String custId, String grdCd) {\n    custMapper.updateCustGrd(Map.of(\"custId\", custId, \"grdCd\", grdCd));\n}",
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_CUST",
+    "target_column": "CUST_GRD",
+    "source_table": "(화면입력)",
+    "source_column": "grdCd",
+    "transform": "상담원 수동 변경",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "계좌개설",
+  "type": "WAS",
+  "sql_text": "<insert id=\"insertAcct\">\n  INSERT INTO TB_ACCT (ACCT_NO, CUST_ID, PROD_CD, OPEN_DT, ACCT_STAT_CD, BAL_AMT)\n  VALUES (FN_NEW_ACCT_NO(#{prodCd}), #{custId}, #{prodCd}, SYSDATE, '01', 0)\n</insert>",
+  "java_text": "public void open(AcctDto dto) {\n    acctMapper.insertAcct(dto);\n}",
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_ACCT",
+    "target_column": "ACCT_NO",
+    "source_table": "(화면입력)",
+    "source_column": "prodCd",
+    "transform": "FN_NEW_ACCT_NO(상품코드)로 채번",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_ACCT",
+    "target_column": "CUST_ID",
+    "source_table": "(화면입력)",
+    "source_column": "custId",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_ACCT",
+    "target_column": "PROD_CD",
+    "source_table": "(화면입력)",
+    "source_column": "prodCd",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_ACCT",
+    "target_column": "OPEN_DT",
+    "source_table": "(상수)",
+    "source_column": "SYSDATE",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_ACCT",
+    "target_column": "ACCT_STAT_CD",
+    "source_table": "(상수)",
+    "source_column": "'01'",
+    "transform": "정상",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_ACCT",
+    "target_column": "BAL_AMT",
+    "source_table": "(상수)",
+    "source_column": "0",
+    "transform": "개설 시 잔액 0",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "상품등록",
+  "type": "WAS",
+  "sql_text": "<insert id=\"insertProd\">\n  INSERT INTO TB_PROD (PROD_CD, PROD_NM, PROD_TYPE_CD, INT_RATE)\n  VALUES (#{prodCd}, #{prodNm}, #{prodTypeCd}, #{intRate} / 100)\n</insert>",
+  "java_text": "public void register(ProdDto dto) { prodMapper.insertProd(dto); }",
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_PROD",
+    "target_column": "PROD_CD",
+    "source_table": "(화면입력)",
+    "source_column": "prodCd",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_PROD",
+    "target_column": "PROD_NM",
+    "source_table": "(화면입력)",
+    "source_column": "prodNm",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_PROD",
+    "target_column": "PROD_TYPE_CD",
+    "source_table": "(화면입력)",
+    "source_column": "prodTypeCd",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_PROD",
+    "target_column": "INT_RATE",
+    "source_table": "(화면입력)",
+    "source_column": "intRate",
+    "transform": "화면 % 값을 100으로 나눔",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "지점등록",
+  "type": "WAS",
+  "sql_text": "<insert id=\"insertBranch\">\n  INSERT INTO TB_BRANCH (BRANCH_CD, BRANCH_NM, REGION_CD)\n  VALUES (#{branchCd}, #{branchNm}, #{regionCd})\n</insert>",
+  "java_text": "public void register(BranchDto dto) { branchMapper.insertBranch(dto); }",
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_BRANCH",
+    "target_column": "BRANCH_CD",
+    "source_table": "(화면입력)",
+    "source_column": "branchCd",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_BRANCH",
+    "target_column": "BRANCH_NM",
+    "source_table": "(화면입력)",
+    "source_column": "branchNm",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_BRANCH",
+    "target_column": "REGION_CD",
+    "source_table": "(화면입력)",
+    "source_column": "regionCd",
+    "transform": "",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_LOAD_TRX",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_LOAD_TRX (P_BASE_DT IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_TRX (TRX_ID, ACCT_NO, TRX_DT, TRX_TYPE_CD, TRX_AMT, CHANNEL_CD)\n  SELECT E.TRX_SEQ, E.ACCT_NO, TO_DATE(E.TRX_YMD, 'YYYYMMDD'),\n         DECODE(E.IO_GB, 'I', '10', 'O', '20', '99'),\n         CASE WHEN E.IO_GB = 'O' THEN -E.AMT ELSE E.AMT END,\n         NVL(E.CHNL, 'BR')\n    FROM TB_EXT_TRX E\n   WHERE E.TRX_YMD = P_BASE_DT;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_TRX",
+    "target_column": "TRX_ID",
+    "source_table": "TB_EXT_TRX",
+    "source_column": "TRX_SEQ",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_TRX",
+    "target_column": "ACCT_NO",
+    "source_table": "TB_EXT_TRX",
+    "source_column": "ACCT_NO",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_TRX",
+    "target_column": "TRX_DT",
+    "source_table": "TB_EXT_TRX",
+    "source_column": "TRX_YMD",
+    "transform": "TO_DATE(TRX_YMD)",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_TRX",
+    "target_column": "TRX_TYPE_CD",
+    "source_table": "TB_EXT_TRX",
+    "source_column": "IO_GB",
+    "transform": "DECODE: I→10 입금, O→20 출금",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_TRX",
+    "target_column": "TRX_AMT",
+    "source_table": "TB_EXT_TRX",
+    "source_column": "AMT",
+    "transform": "출금이면 음수",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_TRX",
+    "target_column": "TRX_AMT",
+    "source_table": "TB_EXT_TRX",
+    "source_column": "IO_GB",
+    "transform": "출금이면 음수",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_TRX",
+    "target_column": "CHANNEL_CD",
+    "source_table": "TB_EXT_TRX",
+    "source_column": "CHNL",
+    "transform": "NVL(CHNL,'BR')",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_LOAD_CARD",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_LOAD_CARD (P_BASE_DT IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_CARD_USE (CARD_NO, CUST_ID, USE_DT, USE_AMT, MCC_CD)\n  SELECT E.CARD_NO, M.CUST_ID, TO_DATE(E.APPR_YMD, 'YYYYMMDD'),\n         E.APPR_AMT - NVL(E.CNCL_AMT, 0), E.MCC\n    FROM TB_EXT_CARD E\n    JOIN TB_CARD_MST M ON M.CARD_NO = E.CARD_NO\n   WHERE E.APPR_YMD = P_BASE_DT;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_CARD_USE",
+    "target_column": "CARD_NO",
+    "source_table": "TB_EXT_CARD",
+    "source_column": "CARD_NO",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_CARD_USE",
+    "target_column": "CUST_ID",
+    "source_table": "TB_CARD_MST",
+    "source_column": "CUST_ID",
+    "transform": "카드번호로 카드원장 조인",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_CARD_USE",
+    "target_column": "USE_DT",
+    "source_table": "TB_EXT_CARD",
+    "source_column": "APPR_YMD",
+    "transform": "TO_DATE",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_CARD_USE",
+    "target_column": "USE_AMT",
+    "source_table": "TB_EXT_CARD",
+    "source_column": "APPR_AMT",
+    "transform": "승인금액 - 취소금액",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_CARD_USE",
+    "target_column": "USE_AMT",
+    "source_table": "TB_EXT_CARD",
+    "source_column": "CNCL_AMT",
+    "transform": "승인금액 - 취소금액",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_CARD_USE",
+    "target_column": "MCC_CD",
+    "source_table": "TB_EXT_CARD",
+    "source_column": "MCC",
+    "transform": "",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_UPD_ACCT_BAL",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_UPD_ACCT_BAL (P_BASE_DT IN VARCHAR2) IS\nBEGIN\n  UPDATE TB_ACCT A\n     SET A.BAL_AMT = A.BAL_AMT + (SELECT NVL(SUM(T.TRX_AMT), 0) FROM TB_TRX T\n                                   WHERE T.ACCT_NO = A.ACCT_NO\n                                     AND T.TRX_DT = TO_DATE(P_BASE_DT, 'YYYYMMDD'));\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_ACCT",
+    "target_column": "BAL_AMT",
+    "source_table": "TB_ACCT",
+    "source_column": "BAL_AMT",
+    "transform": "전일 잔액 + 당일 거래 합계",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_ACCT",
+    "target_column": "BAL_AMT",
+    "source_table": "TB_TRX",
+    "source_column": "TRX_AMT",
+    "transform": "SUM(TRX_AMT) 계좌별",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_D_ACCT_BAL",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_D_ACCT_BAL (P_BASE_DT IN VARCHAR2) IS\nBEGIN\n  DELETE FROM TB_D_ACCT_BAL WHERE BASE_DT = P_BASE_DT;\n  INSERT INTO TB_D_ACCT_BAL (BASE_DT, ACCT_NO, CUST_ID, BAL_AMT, IN_AMT, OUT_AMT)\n  SELECT P_BASE_DT, A.ACCT_NO, A.CUST_ID, A.BAL_AMT,\n         NVL(SUM(CASE WHEN T.TRX_TYPE_CD = '10' THEN T.TRX_AMT END), 0),\n         NVL(SUM(CASE WHEN T.TRX_TYPE_CD = '20' THEN -T.TRX_AMT END), 0)\n    FROM TB_ACCT A\n    LEFT JOIN TB_TRX T ON T.ACCT_NO = A.ACCT_NO AND T.TRX_DT = TO_DATE(P_BASE_DT, 'YYYYMMDD')\n   WHERE A.ACCT_STAT_CD <> '99'\n   GROUP BY A.ACCT_NO, A.CUST_ID, A.BAL_AMT;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_D_ACCT_BAL",
+    "target_column": "BASE_DT",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_DT",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_ACCT_BAL",
+    "target_column": "ACCT_NO",
+    "source_table": "TB_ACCT",
+    "source_column": "ACCT_NO",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_ACCT_BAL",
+    "target_column": "CUST_ID",
+    "source_table": "TB_ACCT",
+    "source_column": "CUST_ID",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_ACCT_BAL",
+    "target_column": "BAL_AMT",
+    "source_table": "TB_ACCT",
+    "source_column": "BAL_AMT",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_ACCT_BAL",
+    "target_column": "IN_AMT",
+    "source_table": "TB_TRX",
+    "source_column": "TRX_AMT",
+    "transform": "입금(10) 합계",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_ACCT_BAL",
+    "target_column": "IN_AMT",
+    "source_table": "TB_TRX",
+    "source_column": "TRX_TYPE_CD",
+    "transform": "입금(10) 합계",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_ACCT_BAL",
+    "target_column": "OUT_AMT",
+    "source_table": "TB_TRX",
+    "source_column": "TRX_AMT",
+    "transform": "출금(20) 합계, 양수로",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_ACCT_BAL",
+    "target_column": "OUT_AMT",
+    "source_table": "TB_TRX",
+    "source_column": "TRX_TYPE_CD",
+    "transform": "출금(20) 합계, 양수로",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_D_TRX_SUM",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_D_TRX_SUM (P_BASE_DT IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_D_TRX_SUM (BASE_DT, CUST_ID, CHANNEL_CD, TRX_CNT, TRX_AMT)\n  SELECT P_BASE_DT, A.CUST_ID, T.CHANNEL_CD, COUNT(*), SUM(ABS(T.TRX_AMT))\n    FROM TB_TRX T\n    JOIN TB_ACCT A ON A.ACCT_NO = T.ACCT_NO\n   WHERE T.TRX_DT = TO_DATE(P_BASE_DT, 'YYYYMMDD')\n   GROUP BY A.CUST_ID, T.CHANNEL_CD;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_D_TRX_SUM",
+    "target_column": "BASE_DT",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_DT",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_TRX_SUM",
+    "target_column": "CUST_ID",
+    "source_table": "TB_ACCT",
+    "source_column": "CUST_ID",
+    "transform": "계좌번호로 고객 조인",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_TRX_SUM",
+    "target_column": "CHANNEL_CD",
+    "source_table": "TB_TRX",
+    "source_column": "CHANNEL_CD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_TRX_SUM",
+    "target_column": "TRX_CNT",
+    "source_table": "TB_TRX",
+    "source_column": "TRX_ID",
+    "transform": "COUNT(*) 고객·채널별",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_TRX_SUM",
+    "target_column": "TRX_AMT",
+    "source_table": "TB_TRX",
+    "source_column": "TRX_AMT",
+    "transform": "SUM(ABS(TRX_AMT))",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_D_CARD_SUM",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_D_CARD_SUM (P_BASE_DT IN VARCHAR2) IS\nBEGIN\n  MERGE INTO TB_D_CARD_SUM D\n  USING (SELECT CUST_ID, COUNT(*) CNT, SUM(USE_AMT) AMT\n           FROM TB_CARD_USE WHERE USE_DT = TO_DATE(P_BASE_DT, 'YYYYMMDD')\n          GROUP BY CUST_ID) U\n     ON (D.BASE_DT = P_BASE_DT AND D.CUST_ID = U.CUST_ID)\n   WHEN MATCHED THEN UPDATE SET D.USE_CNT = U.CNT, D.USE_AMT = U.AMT\n   WHEN NOT MATCHED THEN INSERT (BASE_DT, CUST_ID, USE_CNT, USE_AMT)\n        VALUES (P_BASE_DT, U.CUST_ID, U.CNT, U.AMT);\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_D_CARD_SUM",
+    "target_column": "BASE_DT",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_DT",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_CARD_SUM",
+    "target_column": "CUST_ID",
+    "source_table": "TB_CARD_USE",
+    "source_column": "CUST_ID",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_CARD_SUM",
+    "target_column": "USE_CNT",
+    "source_table": "TB_CARD_USE",
+    "source_column": "CARD_NO",
+    "transform": "COUNT(*) 고객별",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_CARD_SUM",
+    "target_column": "USE_AMT",
+    "source_table": "TB_CARD_USE",
+    "source_column": "USE_AMT",
+    "transform": "SUM 고객별",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_D_CUST_SNAP",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_D_CUST_SNAP (P_BASE_DT IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_D_CUST_SNAP (BASE_DT, CUST_ID, CUST_GRD, AGE, BRANCH_CD, REGION_CD)\n  SELECT P_BASE_DT, C.CUST_ID, C.CUST_GRD,\n         TRUNC(MONTHS_BETWEEN(TO_DATE(P_BASE_DT, 'YYYYMMDD'), C.BIRTH_DT) / 12),\n         C.BRANCH_CD, NVL(B.REGION_CD, 'ZZ')\n    FROM TB_CUST C\n    LEFT JOIN TB_BRANCH B ON B.BRANCH_CD = C.BRANCH_CD;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_D_CUST_SNAP",
+    "target_column": "BASE_DT",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_DT",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_CUST_SNAP",
+    "target_column": "CUST_ID",
+    "source_table": "TB_CUST",
+    "source_column": "CUST_ID",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_CUST_SNAP",
+    "target_column": "CUST_GRD",
+    "source_table": "TB_CUST",
+    "source_column": "CUST_GRD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_CUST_SNAP",
+    "target_column": "AGE",
+    "source_table": "TB_CUST",
+    "source_column": "BIRTH_DT",
+    "transform": "기준일 기준 만 나이",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_CUST_SNAP",
+    "target_column": "AGE",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_DT",
+    "transform": "기준일 기준 만 나이",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_CUST_SNAP",
+    "target_column": "BRANCH_CD",
+    "source_table": "TB_CUST",
+    "source_column": "BRANCH_CD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_CUST_SNAP",
+    "target_column": "REGION_CD",
+    "source_table": "TB_BRANCH",
+    "source_column": "REGION_CD",
+    "transform": "NVL(REGION_CD,'ZZ')",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_D_PROD_BAL",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_D_PROD_BAL (P_BASE_DT IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_D_PROD_BAL (BASE_DT, PROD_CD, PROD_TYPE_CD, BAL_AMT, ACCT_CNT)\n  SELECT P_BASE_DT, A.PROD_CD, P.PROD_TYPE_CD, SUM(D.BAL_AMT), COUNT(DISTINCT D.ACCT_NO)\n    FROM TB_D_ACCT_BAL D\n    JOIN TB_ACCT A ON A.ACCT_NO = D.ACCT_NO\n    JOIN TB_PROD P ON P.PROD_CD = A.PROD_CD\n   WHERE D.BASE_DT = P_BASE_DT\n   GROUP BY A.PROD_CD, P.PROD_TYPE_CD;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_D_PROD_BAL",
+    "target_column": "BASE_DT",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_DT",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_PROD_BAL",
+    "target_column": "PROD_CD",
+    "source_table": "TB_ACCT",
+    "source_column": "PROD_CD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_PROD_BAL",
+    "target_column": "PROD_TYPE_CD",
+    "source_table": "TB_PROD",
+    "source_column": "PROD_TYPE_CD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_PROD_BAL",
+    "target_column": "BAL_AMT",
+    "source_table": "TB_D_ACCT_BAL",
+    "source_column": "BAL_AMT",
+    "transform": "SUM 상품별",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_PROD_BAL",
+    "target_column": "ACCT_CNT",
+    "source_table": "TB_D_ACCT_BAL",
+    "source_column": "ACCT_NO",
+    "transform": "COUNT(DISTINCT) 상품별",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_D_INT",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_D_INT (P_BASE_DT IN VARCHAR2) IS\nBEGIN\n  MERGE INTO TB_D_INT I\n  USING (SELECT D.ACCT_NO, ROUND(D.BAL_AMT * P.INT_RATE / 365) INT_AMT\n           FROM TB_D_ACCT_BAL D\n           JOIN TB_ACCT A ON A.ACCT_NO = D.ACCT_NO\n           JOIN TB_PROD P ON P.PROD_CD = A.PROD_CD\n          WHERE D.BASE_DT = P_BASE_DT AND D.BAL_AMT > 0) S\n     ON (I.BASE_DT = P_BASE_DT AND I.ACCT_NO = S.ACCT_NO)\n   WHEN MATCHED THEN UPDATE SET I.INT_AMT = S.INT_AMT\n   WHEN NOT MATCHED THEN INSERT (BASE_DT, ACCT_NO, INT_AMT) VALUES (P_BASE_DT, S.ACCT_NO, S.INT_AMT);\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_D_INT",
+    "target_column": "BASE_DT",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_DT",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_INT",
+    "target_column": "ACCT_NO",
+    "source_table": "TB_D_ACCT_BAL",
+    "source_column": "ACCT_NO",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_INT",
+    "target_column": "INT_AMT",
+    "source_table": "TB_D_ACCT_BAL",
+    "source_column": "BAL_AMT",
+    "transform": "ROUND(잔액 × 금리 / 365)",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_INT",
+    "target_column": "INT_AMT",
+    "source_table": "TB_PROD",
+    "source_column": "INT_RATE",
+    "transform": "ROUND(잔액 × 금리 / 365)",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_D_FEE",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_D_FEE (P_BASE_DT IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_D_FEE (BASE_DT, ACCT_NO, FEE_AMT)\n  SELECT P_BASE_DT, T.ACCT_NO,\n         SUM(CASE WHEN P.PROD_TYPE_CD = 'D' AND T.CHANNEL_CD = 'ATM' THEN 500\n                  WHEN T.TRX_TYPE_CD = '20' THEN ROUND(ABS(T.TRX_AMT) * 0.001)\n                  ELSE 0 END)\n    FROM TB_TRX T\n    JOIN TB_ACCT A ON A.ACCT_NO = T.ACCT_NO\n    JOIN TB_PROD P ON P.PROD_CD = A.PROD_CD\n   WHERE T.TRX_DT = TO_DATE(P_BASE_DT, 'YYYYMMDD')\n   GROUP BY T.ACCT_NO;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_D_FEE",
+    "target_column": "BASE_DT",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_DT",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_FEE",
+    "target_column": "ACCT_NO",
+    "source_table": "TB_TRX",
+    "source_column": "ACCT_NO",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_FEE",
+    "target_column": "FEE_AMT",
+    "source_table": "TB_PROD",
+    "source_column": "PROD_TYPE_CD",
+    "transform": "예금(D)+ATM 500원, 출금 0.1%",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_FEE",
+    "target_column": "FEE_AMT",
+    "source_table": "TB_TRX",
+    "source_column": "CHANNEL_CD",
+    "transform": "예금(D)+ATM 500원, 출금 0.1%",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_FEE",
+    "target_column": "FEE_AMT",
+    "source_table": "TB_TRX",
+    "source_column": "TRX_TYPE_CD",
+    "transform": "예금(D)+ATM 500원, 출금 0.1%",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_D_FEE",
+    "target_column": "FEE_AMT",
+    "source_table": "TB_TRX",
+    "source_column": "TRX_AMT",
+    "transform": "예금(D)+ATM 500원, 출금 0.1%",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_D_DORMANT",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_D_DORMANT (P_BASE_DT IN VARCHAR2) IS\nBEGIN\n  UPDATE TB_ACCT A\n     SET A.ACCT_STAT_CD = '09'\n   WHERE A.ACCT_STAT_CD = '01'\n     AND NOT EXISTS (SELECT 1 FROM TB_D_ACCT_BAL D\n                      WHERE D.ACCT_NO = A.ACCT_NO\n                        AND D.BASE_DT > TO_CHAR(ADD_MONTHS(TO_DATE(P_BASE_DT,'YYYYMMDD'), -12), 'YYYYMMDD')\n                        AND (D.IN_AMT > 0 OR D.OUT_AMT > 0));\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_ACCT",
+    "target_column": "ACCT_STAT_CD",
+    "source_table": "(상수)",
+    "source_column": "'09'",
+    "transform": "1년 무거래 계좌 휴면 처리 (조건: TB_D_ACCT_BAL.IN_AMT/OUT_AMT)",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_M_CUST_SUM",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_M_CUST_SUM (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_M_CUST_SUM (BASE_YM, CUST_ID, AVG_BAL, TRX_AMT, CARD_AMT, INT_AMT)\n  SELECT P_BASE_YM, B.CUST_ID, B.AVG_BAL, NVL(T.AMT, 0), NVL(C.AMT, 0), NVL(I.AMT, 0)\n    FROM (SELECT CUST_ID, AVG(DAY_BAL) AVG_BAL\n            FROM (SELECT CUST_ID, BASE_DT, SUM(BAL_AMT) DAY_BAL FROM TB_D_ACCT_BAL\n                   WHERE BASE_DT LIKE P_BASE_YM || '%' GROUP BY CUST_ID, BASE_DT)\n           GROUP BY CUST_ID) B\n    LEFT JOIN (SELECT CUST_ID, SUM(TRX_AMT) AMT FROM TB_D_TRX_SUM\n                WHERE BASE_DT LIKE P_BASE_YM || '%' GROUP BY CUST_ID) T ON T.CUST_ID = B.CUST_ID\n    LEFT JOIN (SELECT CUST_ID, SUM(USE_AMT) AMT FROM TB_D_CARD_SUM\n                WHERE BASE_DT LIKE P_BASE_YM || '%' GROUP BY CUST_ID) C ON C.CUST_ID = B.CUST_ID\n    LEFT JOIN (SELECT A.CUST_ID, SUM(I.INT_AMT) AMT FROM TB_D_INT I JOIN TB_ACCT A ON A.ACCT_NO = I.ACCT_NO\n                WHERE I.BASE_DT LIKE P_BASE_YM || '%' GROUP BY A.CUST_ID) I ON I.CUST_ID = B.CUST_ID;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_M_CUST_SUM",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CUST_SUM",
+    "target_column": "CUST_ID",
+    "source_table": "TB_D_ACCT_BAL",
+    "source_column": "CUST_ID",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CUST_SUM",
+    "target_column": "AVG_BAL",
+    "source_table": "TB_D_ACCT_BAL",
+    "source_column": "BAL_AMT",
+    "transform": "일별 고객 잔액 합계의 월 평균",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CUST_SUM",
+    "target_column": "TRX_AMT",
+    "source_table": "TB_D_TRX_SUM",
+    "source_column": "TRX_AMT",
+    "transform": "월 합계",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CUST_SUM",
+    "target_column": "CARD_AMT",
+    "source_table": "TB_D_CARD_SUM",
+    "source_column": "USE_AMT",
+    "transform": "월 합계",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CUST_SUM",
+    "target_column": "INT_AMT",
+    "source_table": "TB_D_INT",
+    "source_column": "INT_AMT",
+    "transform": "월 합계(계좌→고객)",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_M_CUST_GRD",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_M_CUST_GRD (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  UPDATE TB_CUST C\n     SET C.CUST_GRD = (SELECT CASE WHEN S.AVG_BAL >= 100000000 THEN 'V'\n                                   WHEN S.AVG_BAL >= 10000000 OR S.CARD_AMT >= 3000000 THEN 'G'\n                                   ELSE 'N' END\n                         FROM TB_M_CUST_SUM S\n                        WHERE S.BASE_YM = P_BASE_YM AND S.CUST_ID = C.CUST_ID)\n   WHERE EXISTS (SELECT 1 FROM TB_M_CUST_SUM S WHERE S.BASE_YM = P_BASE_YM AND S.CUST_ID = C.CUST_ID);\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_CUST",
+    "target_column": "CUST_GRD",
+    "source_table": "TB_M_CUST_SUM",
+    "source_column": "AVG_BAL",
+    "transform": "평잔 1억↑ V, 1천만↑ 또는 카드 300만↑ G, 그 외 N",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_CUST",
+    "target_column": "CUST_GRD",
+    "source_table": "TB_M_CUST_SUM",
+    "source_column": "CARD_AMT",
+    "transform": "평잔 1억↑ V, 1천만↑ 또는 카드 300만↑ G, 그 외 N",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_M_SEG",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_M_SEG (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_M_SEG (BASE_YM, CUST_ID, SEG_CD, LIFE_STAGE)\n  SELECT P_BASE_YM, S.CUST_ID,\n         CASE WHEN S.CUST_GRD = 'V' THEN 'S1'\n              WHEN M.CARD_AMT > M.TRX_AMT THEN 'S2'\n              ELSE 'S3' END,\n         CASE WHEN S.AGE < 30 THEN 'YOUNG' WHEN S.AGE < 60 THEN 'MID' ELSE 'SENIOR' END\n           || '_' || C.GENDER_CD\n    FROM TB_D_CUST_SNAP S\n    JOIN TB_M_CUST_SUM M ON M.CUST_ID = S.CUST_ID AND M.BASE_YM = P_BASE_YM\n    JOIN TB_CUST C ON C.CUST_ID = S.CUST_ID\n   WHERE S.BASE_DT = TO_CHAR(LAST_DAY(TO_DATE(P_BASE_YM, 'YYYYMM')), 'YYYYMMDD');\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_M_SEG",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_SEG",
+    "target_column": "CUST_ID",
+    "source_table": "TB_D_CUST_SNAP",
+    "source_column": "CUST_ID",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_SEG",
+    "target_column": "SEG_CD",
+    "source_table": "TB_D_CUST_SNAP",
+    "source_column": "CUST_GRD",
+    "transform": "V면 S1, 카드>거래면 S2, 그 외 S3",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_SEG",
+    "target_column": "SEG_CD",
+    "source_table": "TB_M_CUST_SUM",
+    "source_column": "CARD_AMT",
+    "transform": "V면 S1, 카드>거래면 S2, 그 외 S3",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_SEG",
+    "target_column": "SEG_CD",
+    "source_table": "TB_M_CUST_SUM",
+    "source_column": "TRX_AMT",
+    "transform": "V면 S1, 카드>거래면 S2, 그 외 S3",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_SEG",
+    "target_column": "LIFE_STAGE",
+    "source_table": "TB_D_CUST_SNAP",
+    "source_column": "AGE",
+    "transform": "연령대 + '_' + 성별",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_SEG",
+    "target_column": "LIFE_STAGE",
+    "source_table": "TB_CUST",
+    "source_column": "GENDER_CD",
+    "transform": "연령대 + '_' + 성별",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_M_BRANCH_PERF",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_M_BRANCH_PERF (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_M_BRANCH_PERF (BASE_YM, BRANCH_CD, REGION_CD, CUST_CNT, TOT_BAL, TOT_TRX_AMT)\n  SELECT P_BASE_YM, S.BRANCH_CD, S.REGION_CD, COUNT(DISTINCT M.CUST_ID), SUM(M.AVG_BAL), SUM(M.TRX_AMT)\n    FROM TB_M_CUST_SUM M\n    JOIN TB_D_CUST_SNAP S ON S.CUST_ID = M.CUST_ID\n                         AND S.BASE_DT = TO_CHAR(LAST_DAY(TO_DATE(P_BASE_YM, 'YYYYMM')), 'YYYYMMDD')\n   WHERE M.BASE_YM = P_BASE_YM\n   GROUP BY S.BRANCH_CD, S.REGION_CD;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_M_BRANCH_PERF",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_BRANCH_PERF",
+    "target_column": "BRANCH_CD",
+    "source_table": "TB_D_CUST_SNAP",
+    "source_column": "BRANCH_CD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_BRANCH_PERF",
+    "target_column": "REGION_CD",
+    "source_table": "TB_D_CUST_SNAP",
+    "source_column": "REGION_CD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_BRANCH_PERF",
+    "target_column": "CUST_CNT",
+    "source_table": "TB_M_CUST_SUM",
+    "source_column": "CUST_ID",
+    "transform": "COUNT(DISTINCT) 지점별",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_BRANCH_PERF",
+    "target_column": "TOT_BAL",
+    "source_table": "TB_M_CUST_SUM",
+    "source_column": "AVG_BAL",
+    "transform": "SUM 지점별",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_BRANCH_PERF",
+    "target_column": "TOT_TRX_AMT",
+    "source_table": "TB_M_CUST_SUM",
+    "source_column": "TRX_AMT",
+    "transform": "SUM 지점별",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_M_PROD_PERF",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_M_PROD_PERF (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_M_PROD_PERF (BASE_YM, PROD_CD, AVG_BAL, ACCT_CNT, NEW_ACCT_CNT)\n  SELECT P_BASE_YM, D.PROD_CD, AVG(D.BAL_AMT), MAX(D.ACCT_CNT),\n         (SELECT COUNT(*) FROM TB_ACCT A\n           WHERE A.PROD_CD = D.PROD_CD AND TO_CHAR(A.OPEN_DT, 'YYYYMM') = P_BASE_YM)\n    FROM TB_D_PROD_BAL D\n   WHERE D.BASE_DT LIKE P_BASE_YM || '%'\n   GROUP BY D.PROD_CD;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_M_PROD_PERF",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_PROD_PERF",
+    "target_column": "PROD_CD",
+    "source_table": "TB_D_PROD_BAL",
+    "source_column": "PROD_CD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_PROD_PERF",
+    "target_column": "AVG_BAL",
+    "source_table": "TB_D_PROD_BAL",
+    "source_column": "BAL_AMT",
+    "transform": "AVG 월간",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_PROD_PERF",
+    "target_column": "ACCT_CNT",
+    "source_table": "TB_D_PROD_BAL",
+    "source_column": "ACCT_CNT",
+    "transform": "MAX 월간",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_PROD_PERF",
+    "target_column": "NEW_ACCT_CNT",
+    "source_table": "TB_ACCT",
+    "source_column": "OPEN_DT",
+    "transform": "해당 월 개설 계좌 수",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_M_CHANNEL",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_M_CHANNEL (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_M_CHANNEL (BASE_YM, CHANNEL_CD, TRX_CNT, TRX_AMT)\n  SELECT P_BASE_YM, CHANNEL_CD, SUM(TRX_CNT), SUM(TRX_AMT)\n    FROM TB_D_TRX_SUM\n   WHERE BASE_DT LIKE P_BASE_YM || '%'\n   GROUP BY CHANNEL_CD;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_M_CHANNEL",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CHANNEL",
+    "target_column": "CHANNEL_CD",
+    "source_table": "TB_D_TRX_SUM",
+    "source_column": "CHANNEL_CD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CHANNEL",
+    "target_column": "TRX_CNT",
+    "source_table": "TB_D_TRX_SUM",
+    "source_column": "TRX_CNT",
+    "transform": "SUM 채널별",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CHANNEL",
+    "target_column": "TRX_AMT",
+    "source_table": "TB_D_TRX_SUM",
+    "source_column": "TRX_AMT",
+    "transform": "SUM 채널별",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_M_PROFIT",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_M_PROFIT (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_M_PROFIT (BASE_YM, CUST_ID, INT_AMT, FEE_AMT, PROFIT_AMT)\n  SELECT P_BASE_YM, A.CUST_ID, NVL(SUM(I.INT_AMT), 0), NVL(SUM(F.FEE_AMT), 0),\n         NVL(SUM(F.FEE_AMT), 0) - NVL(SUM(I.INT_AMT), 0)\n    FROM TB_ACCT A\n    LEFT JOIN TB_D_INT I ON I.ACCT_NO = A.ACCT_NO AND I.BASE_DT LIKE P_BASE_YM || '%'\n    LEFT JOIN TB_D_FEE F ON F.ACCT_NO = A.ACCT_NO AND F.BASE_DT LIKE P_BASE_YM || '%'\n   GROUP BY A.CUST_ID;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_M_PROFIT",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_PROFIT",
+    "target_column": "CUST_ID",
+    "source_table": "TB_ACCT",
+    "source_column": "CUST_ID",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_PROFIT",
+    "target_column": "INT_AMT",
+    "source_table": "TB_D_INT",
+    "source_column": "INT_AMT",
+    "transform": "월 합계",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_PROFIT",
+    "target_column": "FEE_AMT",
+    "source_table": "TB_D_FEE",
+    "source_column": "FEE_AMT",
+    "transform": "월 합계",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_PROFIT",
+    "target_column": "PROFIT_AMT",
+    "source_table": "TB_D_FEE",
+    "source_column": "FEE_AMT",
+    "transform": "수수료 - 이자",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_PROFIT",
+    "target_column": "PROFIT_AMT",
+    "source_table": "TB_D_INT",
+    "source_column": "INT_AMT",
+    "transform": "수수료 - 이자",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_R_KPI",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_R_KPI (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_R_KPI (BASE_YM, KPI_CD, KPI_VAL)\n  SELECT P_BASE_YM, 'K01', SUM(TOT_BAL) FROM TB_M_BRANCH_PERF WHERE BASE_YM = P_BASE_YM\n  UNION ALL\n  SELECT P_BASE_YM, 'K02', AVG(AVG_BAL) FROM TB_M_PROD_PERF WHERE BASE_YM = P_BASE_YM\n  UNION ALL\n  SELECT P_BASE_YM, 'K03', SUM(CASE WHEN CHANNEL_CD IN ('MB','IB') THEN TRX_AMT END) / SUM(TRX_AMT)\n    FROM TB_M_CHANNEL WHERE BASE_YM = P_BASE_YM\n  UNION ALL\n  SELECT P_BASE_YM, 'K04', SUM(PROFIT_AMT) FROM TB_M_PROFIT WHERE BASE_YM = P_BASE_YM;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_R_KPI",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_KPI",
+    "target_column": "KPI_CD",
+    "source_table": "(상수)",
+    "source_column": "'K01'~'K04'",
+    "transform": "KPI 코드 고정값",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_KPI",
+    "target_column": "KPI_VAL",
+    "source_table": "TB_M_BRANCH_PERF",
+    "source_column": "TOT_BAL",
+    "transform": "K01 총잔액",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_KPI",
+    "target_column": "KPI_VAL",
+    "source_table": "TB_M_PROD_PERF",
+    "source_column": "AVG_BAL",
+    "transform": "K02 상품 평잔",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_KPI",
+    "target_column": "KPI_VAL",
+    "source_table": "TB_M_CHANNEL",
+    "source_column": "TRX_AMT",
+    "transform": "K03 비대면 거래 비율",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_KPI",
+    "target_column": "KPI_VAL",
+    "source_table": "TB_M_CHANNEL",
+    "source_column": "CHANNEL_CD",
+    "transform": "K03 비대면 거래 비율",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_KPI",
+    "target_column": "KPI_VAL",
+    "source_table": "TB_M_PROFIT",
+    "source_column": "PROFIT_AMT",
+    "transform": "K04 수익 합계",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_R_VIP",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_R_VIP (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_R_VIP (BASE_YM, CUST_ID, CUST_NM, SEG_CD, AVG_BAL, BRANCH_NM, PROFIT_AMT)\n  SELECT P_BASE_YM, G.CUST_ID, C.CUST_NM, G.SEG_CD, M.AVG_BAL, B.BRANCH_NM, NVL(P.PROFIT_AMT, 0)\n    FROM TB_M_SEG G\n    JOIN TB_CUST C ON C.CUST_ID = G.CUST_ID\n    JOIN TB_M_CUST_SUM M ON M.CUST_ID = G.CUST_ID AND M.BASE_YM = G.BASE_YM\n    LEFT JOIN TB_BRANCH B ON B.BRANCH_CD = C.BRANCH_CD\n    LEFT JOIN TB_M_PROFIT P ON P.CUST_ID = G.CUST_ID AND P.BASE_YM = G.BASE_YM\n   WHERE G.BASE_YM = P_BASE_YM AND G.SEG_CD = 'S1';\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_R_VIP",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_VIP",
+    "target_column": "CUST_ID",
+    "source_table": "TB_M_SEG",
+    "source_column": "CUST_ID",
+    "transform": "SEG_CD = 'S1' 대상",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_VIP",
+    "target_column": "CUST_NM",
+    "source_table": "TB_CUST",
+    "source_column": "CUST_NM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_VIP",
+    "target_column": "SEG_CD",
+    "source_table": "TB_M_SEG",
+    "source_column": "SEG_CD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_VIP",
+    "target_column": "AVG_BAL",
+    "source_table": "TB_M_CUST_SUM",
+    "source_column": "AVG_BAL",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_VIP",
+    "target_column": "BRANCH_NM",
+    "source_table": "TB_BRANCH",
+    "source_column": "BRANCH_NM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_VIP",
+    "target_column": "PROFIT_AMT",
+    "source_table": "TB_M_PROFIT",
+    "source_column": "PROFIT_AMT",
+    "transform": "NVL(PROFIT_AMT,0)",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_R_CHURN",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_R_CHURN (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_R_CHURN (BASE_YM, CUST_ID, CHURN_SCORE)\n  SELECT P_BASE_YM, M.CUST_ID,\n         LEAST(100, 40 * CASE WHEN M.TRX_AMT = 0 THEN 1 ELSE 0 END\n                  + 30 * CASE WHEN M.CARD_AMT = 0 THEN 1 ELSE 0 END\n                  + 20 * CASE WHEN G.SEG_CD = 'S3' THEN 1 ELSE 0 END\n                  + 10 * (SELECT COUNT(*) FROM TB_ACCT A\n                           WHERE A.CUST_ID = M.CUST_ID AND A.ACCT_STAT_CD = '09'))\n    FROM TB_M_CUST_SUM M\n    JOIN TB_M_SEG G ON G.CUST_ID = M.CUST_ID AND G.BASE_YM = M.BASE_YM\n   WHERE M.BASE_YM = P_BASE_YM;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_R_CHURN",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_CHURN",
+    "target_column": "CUST_ID",
+    "source_table": "TB_M_CUST_SUM",
+    "source_column": "CUST_ID",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_CHURN",
+    "target_column": "CHURN_SCORE",
+    "source_table": "TB_M_CUST_SUM",
+    "source_column": "TRX_AMT",
+    "transform": "무거래40 + 카드미사용30 + S3 20 + 휴면계좌×10, 최대 100",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_CHURN",
+    "target_column": "CHURN_SCORE",
+    "source_table": "TB_M_CUST_SUM",
+    "source_column": "CARD_AMT",
+    "transform": "무거래40 + 카드미사용30 + S3 20 + 휴면계좌×10, 최대 100",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_CHURN",
+    "target_column": "CHURN_SCORE",
+    "source_table": "TB_M_SEG",
+    "source_column": "SEG_CD",
+    "transform": "무거래40 + 카드미사용30 + S3 20 + 휴면계좌×10, 최대 100",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_CHURN",
+    "target_column": "CHURN_SCORE",
+    "source_table": "TB_ACCT",
+    "source_column": "ACCT_STAT_CD",
+    "transform": "무거래40 + 카드미사용30 + S3 20 + 휴면계좌×10, 최대 100",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_M_CAMPAIGN",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_M_CAMPAIGN (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_M_CAMPAIGN (BASE_YM, CUST_ID, OFFER_CD, EXPECT_AMT)\n  SELECT P_BASE_YM, R.CUST_ID,\n         CASE WHEN R.CHURN_SCORE >= 70 THEN 'RETAIN'\n              WHEN G.SEG_CD = 'S2' THEN 'CARD_UP'\n              ELSE 'DEPOSIT' END,\n         ROUND(M.AVG_BAL * CASE WHEN R.CHURN_SCORE >= 70 THEN 0.05 ELSE 0.02 END)\n    FROM TB_R_CHURN R\n    JOIN TB_M_SEG G ON G.CUST_ID = R.CUST_ID AND G.BASE_YM = R.BASE_YM\n    JOIN TB_M_CUST_SUM M ON M.CUST_ID = R.CUST_ID AND M.BASE_YM = R.BASE_YM\n   WHERE R.BASE_YM = P_BASE_YM;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_M_CAMPAIGN",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CAMPAIGN",
+    "target_column": "CUST_ID",
+    "source_table": "TB_R_CHURN",
+    "source_column": "CUST_ID",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CAMPAIGN",
+    "target_column": "OFFER_CD",
+    "source_table": "TB_R_CHURN",
+    "source_column": "CHURN_SCORE",
+    "transform": "이탈 70↑ RETAIN, S2 CARD_UP, 그 외 DEPOSIT",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CAMPAIGN",
+    "target_column": "OFFER_CD",
+    "source_table": "TB_M_SEG",
+    "source_column": "SEG_CD",
+    "transform": "이탈 70↑ RETAIN, S2 CARD_UP, 그 외 DEPOSIT",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CAMPAIGN",
+    "target_column": "EXPECT_AMT",
+    "source_table": "TB_M_CUST_SUM",
+    "source_column": "AVG_BAL",
+    "transform": "평잔 × (이탈 70↑ 5%, 그 외 2%)",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_M_CAMPAIGN",
+    "target_column": "EXPECT_AMT",
+    "source_table": "TB_R_CHURN",
+    "source_column": "CHURN_SCORE",
+    "transform": "평잔 × (이탈 70↑ 5%, 그 외 2%)",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_R_CAMP_RES",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_R_CAMP_RES (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_R_CAMP_RES (BASE_YM, OFFER_CD, TARGET_CNT, RESP_CNT, RESP_AMT)\n  SELECT P_BASE_YM, C.OFFER_CD, COUNT(*),\n         COUNT(T.CUST_ID), NVL(SUM(T.TRX_AMT), 0)\n    FROM TB_M_CAMPAIGN C\n    LEFT JOIN (SELECT CUST_ID, SUM(TRX_AMT) TRX_AMT FROM TB_D_TRX_SUM\n                WHERE BASE_DT LIKE TO_CHAR(ADD_MONTHS(TO_DATE(P_BASE_YM,'YYYYMM'),1),'YYYYMM') || '%'\n                GROUP BY CUST_ID) T ON T.CUST_ID = C.CUST_ID\n   WHERE C.BASE_YM = P_BASE_YM\n   GROUP BY C.OFFER_CD;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_R_CAMP_RES",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_CAMP_RES",
+    "target_column": "OFFER_CD",
+    "source_table": "TB_M_CAMPAIGN",
+    "source_column": "OFFER_CD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_CAMP_RES",
+    "target_column": "TARGET_CNT",
+    "source_table": "TB_M_CAMPAIGN",
+    "source_column": "CUST_ID",
+    "transform": "COUNT(*) 오퍼별",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_CAMP_RES",
+    "target_column": "RESP_CNT",
+    "source_table": "TB_D_TRX_SUM",
+    "source_column": "CUST_ID",
+    "transform": "다음 달 거래 고객 수",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_CAMP_RES",
+    "target_column": "RESP_AMT",
+    "source_table": "TB_D_TRX_SUM",
+    "source_column": "TRX_AMT",
+    "transform": "다음 달 거래 금액 합계",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_R_REGION",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_R_REGION (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_R_REGION (BASE_YM, REGION_CD, TOT_BAL, CUST_CNT, VIP_CNT)\n  SELECT P_BASE_YM, B.REGION_CD, SUM(B.TOT_BAL), SUM(B.CUST_CNT),\n         (SELECT COUNT(*) FROM TB_R_VIP V JOIN TB_BRANCH BR ON BR.BRANCH_NM = V.BRANCH_NM\n           WHERE V.BASE_YM = P_BASE_YM AND BR.REGION_CD = B.REGION_CD)\n    FROM TB_M_BRANCH_PERF B\n   WHERE B.BASE_YM = P_BASE_YM\n   GROUP BY B.REGION_CD;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_R_REGION",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_REGION",
+    "target_column": "REGION_CD",
+    "source_table": "TB_M_BRANCH_PERF",
+    "source_column": "REGION_CD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_REGION",
+    "target_column": "TOT_BAL",
+    "source_table": "TB_M_BRANCH_PERF",
+    "source_column": "TOT_BAL",
+    "transform": "SUM 지역별",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_REGION",
+    "target_column": "CUST_CNT",
+    "source_table": "TB_M_BRANCH_PERF",
+    "source_column": "CUST_CNT",
+    "transform": "SUM 지역별",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_REGION",
+    "target_column": "VIP_CNT",
+    "source_table": "TB_R_VIP",
+    "source_column": "CUST_ID",
+    "transform": "지역별 VIP 수",
+    "snippet": ""
+   }
+  ]
+ },
+ {
+  "name": "PR_R_DASH",
+  "type": "BATCH",
+  "sql_text": "CREATE OR REPLACE PROCEDURE PR_R_DASH (P_BASE_YM IN VARCHAR2) IS\nBEGIN\n  INSERT INTO TB_R_DASH (BASE_YM, REGION_CD, TOT_BAL, VIP_CNT, HIGH_CHURN_CNT, KPI_PROFIT, CAMP_RESP_RATE)\n  SELECT P_BASE_YM, R.REGION_CD, R.TOT_BAL, R.VIP_CNT,\n         (SELECT COUNT(*) FROM TB_R_CHURN C JOIN TB_D_CUST_SNAP S ON S.CUST_ID = C.CUST_ID\n           WHERE C.BASE_YM = P_BASE_YM AND C.CHURN_SCORE >= 70 AND S.REGION_CD = R.REGION_CD),\n         (SELECT KPI_VAL FROM TB_R_KPI WHERE BASE_YM = P_BASE_YM AND KPI_CD = 'K04'),\n         (SELECT SUM(RESP_CNT) / NULLIF(SUM(TARGET_CNT), 0) FROM TB_R_CAMP_RES WHERE BASE_YM = P_BASE_YM)\n    FROM TB_R_REGION R\n   WHERE R.BASE_YM = P_BASE_YM;\n  COMMIT;\nEND;",
+  "java_text": null,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "updated_at": "2026-12-09T00:00:00.000Z",
+  "mappings": [
+   {
+    "target_table": "TB_R_DASH",
+    "target_column": "BASE_YM",
+    "source_table": "(파라미터)",
+    "source_column": "P_BASE_YM",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_DASH",
+    "target_column": "REGION_CD",
+    "source_table": "TB_R_REGION",
+    "source_column": "REGION_CD",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_DASH",
+    "target_column": "TOT_BAL",
+    "source_table": "TB_R_REGION",
+    "source_column": "TOT_BAL",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_DASH",
+    "target_column": "VIP_CNT",
+    "source_table": "TB_R_REGION",
+    "source_column": "VIP_CNT",
+    "transform": "",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_DASH",
+    "target_column": "HIGH_CHURN_CNT",
+    "source_table": "TB_R_CHURN",
+    "source_column": "CHURN_SCORE",
+    "transform": "이탈 점수 70↑ 고객 수, 지역별",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_DASH",
+    "target_column": "HIGH_CHURN_CNT",
+    "source_table": "TB_D_CUST_SNAP",
+    "source_column": "REGION_CD",
+    "transform": "이탈 점수 70↑ 고객 수, 지역별",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_DASH",
+    "target_column": "KPI_PROFIT",
+    "source_table": "TB_R_KPI",
+    "source_column": "KPI_VAL",
+    "transform": "KPI_CD = 'K04'",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_DASH",
+    "target_column": "CAMP_RESP_RATE",
+    "source_table": "TB_R_CAMP_RES",
+    "source_column": "RESP_CNT",
+    "transform": "반응 수 / 대상 수",
+    "snippet": ""
+   },
+   {
+    "target_table": "TB_R_DASH",
+    "target_column": "CAMP_RESP_RATE",
+    "source_table": "TB_R_CAMP_RES",
+    "source_column": "TARGET_CNT",
+    "transform": "반응 수 / 대상 수",
+    "snippet": ""
+   }
+  ]
+ }
+]

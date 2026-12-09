@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { MOCK_LOGIC_DETAILS } from "@/lib/mock";
-import { EmptyState } from "@/components/ui";
+import { useEffect, useState } from "react";
+import { getLogic, listLogics } from "@/lib/store";
+import type { LogicDetail, LogicSummary } from "@/lib/types";
+import { EmptyState, Notice } from "@/components/ui";
 import ImpactTab from "./ImpactTab";
 import SimplifyTab from "./SimplifyTab";
 
@@ -13,22 +14,42 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "simplify", label: "간소화" },
 ];
 
-// (2)단계: 가짜 데이터로 동작. (4)단계에서 /api/logic 호출로 교체.
 export default function ReviewScreen() {
-  const [logicId, setLogicId] = useState<number | null>(null);
+  const [logics, setLogics] = useState<LogicSummary[]>([]);
+  const [logic, setLogic] = useState<LogicDetail | null>(null);
   const [tab, setTab] = useState<Tab>("impact");
-  const logic = MOCK_LOGIC_DETAILS.find((l) => l.id === logicId) ?? null;
+  const [storeError, setStoreError] = useState(false);
+
+  useEffect(() => {
+    listLogics()
+      .then(setLogics)
+      .catch(() => setStoreError(true));
+  }, []);
+
+  async function selectLogic(value: string) {
+    if (!value) {
+      setLogic(null);
+      return;
+    }
+    try {
+      setLogic(await getLogic(Number(value)));
+    } catch {
+      setStoreError(true);
+    }
+  }
 
   return (
     <div className="space-y-4">
+      {storeError && <Notice tone="error">로직 목록을 불러오지 못했습니다.</Notice>}
+
       <select
-        value={logicId ?? ""}
-        onChange={(e) => setLogicId(e.target.value ? Number(e.target.value) : null)}
+        value={logic?.id ?? ""}
+        onChange={(e) => void selectLogic(e.target.value)}
         className="w-80 rounded border border-gray-300 px-3 py-2 text-sm focus:border-accent focus:outline-none"
         aria-label="로직 선택"
       >
         <option value="">로직 선택</option>
-        {MOCK_LOGIC_DETAILS.map((l) => (
+        {logics.map((l) => (
           <option key={l.id} value={l.id}>
             {l.name}
           </option>

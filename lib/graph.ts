@@ -1,7 +1,8 @@
 // 흐름 연결·탐색 규칙 (AI 사용 안 함). CLAUDE.md 5. 그래프 규칙
-import type { FlowData, FlowEdge, FlowNode, LogicType } from "./types.ts";
+import type { ChangedMapping, FlowData, FlowEdge, FlowNode, ImpactResult, ImpactRow, LogicType, MappingRow } from "./types.ts";
 import { isSpecialSource } from "./types.ts";
 import type { MappingRecord } from "./store.ts";
+import { normalizeName, normalizeSourceColumn } from "./normalize.ts";
 
 export type LogicInfo = { name: string; type: LogicType };
 
@@ -88,4 +89,120 @@ export function buildUpstreamFlow(
 export function splitColumnId(id: string): [string, string] {
   const dot = id.lastIndexOf(".");
   return dot < 0 ? [id, ""] : [id.slice(0, dot), id.slice(dot + 1)];
+}
+
+// ---------- 영향도 (CLAUDE.md 5. 하류 탐색·비교 키) ----------
+
+type TargetGroup = { sources: Set<string>; transforms: Set<string> };
+
+// 화면에서 받은 행을 저장 형식과 같은 기준으로 맞춘다 (대문자·공백 정리)
+export function rowsToRecords(logicId: number, rows: MappingRow[]): MappingRecord[] {
+  return rows
+    .filter((r) => r.targetTable.trim() && r.targetColumn.trim() && r.sourceTable.trim())
+    .map((r, i) => ({
+      id: -(i + 1),
+      logic_id: logicId,
+      target_table: normalizeName(r.targetTable),
+      target_column: normalizeName(r.targetColumn),
+      source_table: normalizeName(r.sourceTable),
+      source_column: normalizeSourceColumn(r.sourceTable, r.sourceColumn),
+      transform: r.transform.trim(),
+      snippet: r.snippet,
+    }));
+}
+
+function groupByTarget(mappings: MappingRecord[]): Map<string, TargetGroup> {
+  const groups = new Map<string, TargetGroup>();
+  for (const m of mappings) {
+    const key = targetId(m);
+    const group = groups.get(key) ?? { sources: new Set(), transforms: new Set() };
+    group.sources.add(sourceId(m));
+    if (m.transform) group.transforms.add(m.transform);
+    groups.set(key, group);
+  }
+  return groups;
+}
+
+function describeGroup(group: TargetGroup | undefined): string {
+  if (!group) return "";
+  const sources = [...group.sources].sort().join(", ");
+  const transforms = [...group.transforms].sort().join("; ");
+  return transforms ? `${sources} / ${transforms}` : sources;
+}
+
+const sameSet = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every((v) => b.has(v));
+
+// 비교 키 (target_table, target_column). 원천 집합이나 transform이 다르면 "변경"
+export function compareMappings(before: MappingRecord[], after: MappingRecord[]): ChangedMapping[] {
+  const oldGroups = groupByTarget(before);
+  const newGroups = groupByTarget(after);
+  const targets = [...new Set([...oldGroups.keys(), ...newGroups.keys()])].sort();
+  const changes: ChangedMapping[] = [];
+
+  for (const target of targets) {
+    const oldGroup = oldGroups.get(target);
+    const newGroup = newGroups.get(target);
+    if (!oldGroup) changes.push({ kind: "추가", target, before: "", after: describeGroup(newGroup) });
+    else if (!newGroup) changes.push({ kind: "삭제", target, before: describeGroup(oldGroup), after: "" });
+    else if (!sameSet(oldGroup.sources, newGroup.sources) || !sameSet(oldGroup.transforms, newGroup.transforms)) {
+      changes.push({ kind: "변경", target, before: describeGroup(oldGroup), after: describeGroup(newGroup) });
+    }
+  }
+  return changes;
+}
+
+// 하류 탐색: source = 현재 인 매핑을 따라 재귀, 단계 수 기록. 먼저 도달한(가장 가까운) 단계만 남긴다
+export function findDownstream(
+  starts: string[],
+  mappings: MappingRecord[],
+  logics: Map<number, LogicInfo>,
+): ImpactRow[] {
+  const bySource = new Map<string, MappingRecord[]>();
+  for (const m of mappings) {
+    const key = sourceId(m);
+    bySource.set(key, [...(bySource.get(key) ?? []), m]);
+  }
+
+  const visited = new Set<string>(starts);
+  const rows: ImpactRow[] = [];
+  const seenRow = new Set<string>();
+  let frontier = [...starts];
+
+  for (let depth = 1; frontier.length > 0; depth++) {
+    const next: string[] = [];
+    for (const current of frontier) {
+      for (const m of bySource.get(current) ?? []) {
+        const target = targetId(m);
+        if (visited.has(target) && !next.includes(target)) continue;
+        const logicName = logics.get(m.logic_id)?.name ?? "";
+        const rowKey = `${target}|${logicName}`;
+        if (!seenRow.has(rowKey)) {
+          seenRow.add(rowKey);
+          rows.push({ target, logicName, depth });
+        }
+        if (!visited.has(target)) {
+          visited.add(target);
+          next.push(target);
+        }
+      }
+    }
+    frontier = next;
+  }
+  return rows;
+}
+
+// 수정본 영향도: 수정 로직의 기존 매핑 vs 수정본 매핑 비교 → 바뀐 대상 컬럼의 하류.
+// 하류 탐색에는 다른 로직의 저장된 매핑 + 수정본 매핑을 쓴다 (수정 로직의 옛 매핑은 제외)
+export function computeImpact(
+  logicId: number,
+  allMappings: MappingRecord[],
+  revisedRows: MappingRow[],
+  logics: Map<number, LogicInfo>,
+): ImpactResult {
+  const before = allMappings.filter((m) => m.logic_id === logicId);
+  const after = rowsToRecords(logicId, revisedRows);
+  const changed = compareMappings(before, after);
+  const graph = [...allMappings.filter((m) => m.logic_id !== logicId), ...after];
+  const impacted = findDownstream(changed.map((c) => c.target), graph, logics);
+  return { changed, impacted };
 }

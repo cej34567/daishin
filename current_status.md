@@ -19,6 +19,7 @@
 - 2026-12-09 (3) 키 없이 진행(사용자 요청): `lib/graph.ts`(검색·원천 방향 탐색·순환 방지), `lib/ai.ts`(JSON+zod 검사, 1회 재시도, 거절 시 서버 대체 모델), `/api/analyze`(maxDuration 60, 300,000자 제한, sources 1개당 1행), 화면 1·2를 저장소·분석 API에 연결, `lib/mock.ts`에서 화면 1·2용 가짜 데이터 제거
 
 - 2026-12-09 Git(2.56.1, `C:\Program Files\Git`) 저장소 생성, 브랜치 `main`, 이 저장소에만 커밋 이름·이메일 설정, 첫 커밋. `sample_queries.md`는 사용자 요청으로 `.gitignore`에 넣어 커밋 제외
+- 2026-12-09 GitHub 원격: `https://github.com/cej34567/daishin.git` (주소에 `cej34567` 계정 지정, public). 처음엔 cej34567Abodng/daishin에 올렸다가 사용자 요청으로 변경(이전 저장소는 그대로 둠). PC에 있던 다른 계정(Nyong-Park) GitHub 로그인 정보는 사용자 요청으로 삭제. push는 로그인 창이 필요해 사용자 터미널에서 실행
 
 ## 진행 중
 <!-- 지금 하고 있는 작업과 어디까지 했는지 -->
@@ -35,7 +36,6 @@
 
 ## 미해결 이슈
 <!-- 아직 못 푼 문제, 오류, 사용자에게 물어볼 것 -->
-- GitHub 원격 저장소 주소 미정 — 받으면 `git remote add origin` 후 push(push 전 사용자 확인)
 - ANTHROPIC_API_KEY — (3)단계 AI 분석부터 필요
 
 ## 임의 결정
